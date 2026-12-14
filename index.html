@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>잡핏 · 공채·인턴·경력·공모전·대외활동 모아보기</title>
+  <meta name="description" content="취준생과 이직 준비 직장인을 위해 공채·인턴·경력·공모전·대외활동·교육 공고를 매일 자동으로 모아 관심 분야에 맞춰 추천합니다.">
+  <meta property="og:title" content="잡핏">
+  <meta property="og:description" content="공채·인턴·공모전·대외활동 공고를 매일 자동으로 모아 맞춤 추천">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='8' fill='%232f5bea'/><path d='M9.5 16.5l4.5 4.5 8.5-9.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9.5 16.5l4.5 4.5 8.5-9.5" class="check"/></svg>
+        <span>잡핏</span>
+      </a>
+      <nav class="top-nav">
+        <a href="about.html">소개</a>
+        <a id="repo-link" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside class="panel" id="panel" aria-label="맞춤 조건">
+      <div class="panel-head">
+        <h2>내 조건</h2>
+        <button class="link-btn" id="reset">초기화</button>
+      </div>
+
+      <section class="group">
+        <h3><span class="step">1</span>무엇을 찾나요?</h3>
+        <div class="chips" id="sector-chips"></div>
+      </section>
+
+      <section class="group">
+        <h3><span class="step">2</span>관심 분야 <small>여러 개 선택 가능</small></h3>
+        <div id="field-groups"></div>
+      </section>
+
+      <section class="group">
+        <h3><span class="step">3</span>나는…</h3>
+        <div class="chips" id="target-chips"></div>
+      </section>
+
+      <section class="group">
+        <h3>더 좁히기</h3>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="회사·기관·키워드 검색" autocomplete="off">
+        </label>
+        <label class="toggle"><input type="checkbox" id="soon"> 7일 안에 마감되는 것만</label>
+        <label class="toggle"><input type="checkbox" id="rolling" checked> 상시·채용 시 마감 공고 포함</label>
+        <label class="toggle"><input type="checkbox" id="has-info"> 모집 인원·대상이 적힌 공고만</label>
+      </section>
+
+      <section class="group">
+        <h3>다른 곳에서 더 찾아보기</h3>
+        <p class="note">자동 수집을 허용하지 않는 사이트라 링크로만 연결해요.</p>
+        <div class="outlinks">
+          <a href="https://www.peoplenjob.com/jobs" target="_blank" rel="noopener">피플앤잡 <small>외국계</small></a>
+          <a href="https://www.superookie.com/jobs" target="_blank" rel="noopener">슈퍼루키 채용 <small>신입·인턴</small></a>
+          <a href="https://job.alio.go.kr/recruit.do" target="_blank" rel="noopener">잡알리오 <small>공공기관</small></a>
+          <a href="https://www.saramin.co.kr" target="_blank" rel="noopener">사람인 <small>전체</small></a>
+        </div>
+      </section>
+    </aside>
+
+    <section class="results" aria-live="polite">
+      <div class="hero">
+        <h1>취업도 이직도,<br>공고는 매일 아침 한 번에.</h1>
+        <p class="sub" id="status-line">공고를 불러오는 중…</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab on" data-tab="all" aria-selected="true">맞춤 추천 <b id="cnt-all">0</b></button>
+        <button role="tab" class="tab" data-tab="week" aria-selected="false">이번 주 마감 <b id="cnt-week">0</b></button>
+        <button role="tab" class="tab" data-tab="saved" aria-selected="false">저장한 공고 <b id="cnt-saved">0</b></button>
+      </div>
+
+      <div class="toolbar">
+        <div class="active-filters" id="active-filters"></div>
+        <div class="toolbar-right">
+          <button class="ghost" id="share">조건 링크 복사</button>
+          <select id="sort" aria-label="정렬">
+            <option value="rec">추천순</option>
+            <option value="deadline">마감 임박순</option>
+            <option value="new">최근 등록순</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="list" class="list"></div>
+      <button class="more" id="more" hidden>더 보기</button>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>공고 정보는 각 출처(<span id="source-names">링커리어, 슈퍼루키, 위비티, 잡알리오, 사람인</span>)에서 자동으로 모은 요약이며, 정확한 내용은 반드시 원문에서 확인하세요.</p>
+      <details id="source-status"><summary>수집 상태</summary><ul></ul></details>
+    </div>
+  </footer>
+
+  <button class="fab" id="open-panel" aria-controls="panel">조건 설정</button>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+{
+ "sectors": [
+  {
+   "key": "recruit",
+   "label": "공채·신입",
+   "desc": "신입 공개채용·수시채용"
+  },
+  {
+   "key": "intern",
+   "label": "인턴",
+   "desc": "체험형·채용연계형 인턴"
+  },
+  {
+   "key": "career",
+   "label": "경력·이직",
+   "desc": "경력직·주니어 경력·신입+경력 공고"
+  },
+  {
+   "key": "contest",
+   "label": "공모전",
+   "desc": "아이디어·디자인·영상·논문 등"
+  },
+  {
+   "key": "activity",
+   "label": "대외활동",
+   "desc": "서포터즈·기자단·봉사·해외탐방·동아리"
+  },
+  {
+   "key": "education",
+   "label": "교육·부트캠프",
+   "desc": "국비교육·부트캠프·특강"
+  }
+ ],
+ "fields": [
+  {
+   "key": "biz",
+   "label": "경영·기획·전략",
+   "group": "경영·사무"
+  },
+  {
+   "key": "accounting",
+   "label": "회계·세무",
+   "group": "경영·사무"
+  },
+  {
+   "key": "hr",
+   "label": "인사·HR·노무",
+   "group": "경영·사무"
+  },
+  {
+   "key": "legal",
+   "label": "법무·행정·정책",
+   "group": "경영·사무"
+  },
+  {
+   "key": "finance",
+   "label": "재무·금융·투자",
+   "group": "금융"
+  },
+  {
+   "key": "marketing",
+   "label": "마케팅·광고·홍보",
+   "group": "마케팅·영업"
+  },
+  {
+   "key": "sales",
+   "label": "영업·CS",
+   "group": "마케팅·영업"
+  },
+  {
+   "key": "trade",
+   "label": "무역·물류·유통",
+   "group": "마케팅·영업"
+  },
+  {
+   "key": "dev",
+   "label": "IT·개발",
+   "group": "IT·데이터"
+  },
+  {
+   "key": "data",
+   "label": "데이터·AI",
+   "group": "IT·데이터"
+  },
+  {
+   "key": "design",
+   "label": "디자인",
+   "group": "크리에이티브"
+  },
+  {
+   "key": "media",
+   "label": "미디어·콘텐츠·문화예술",
+   "group": "크리에이티브"
+  },
+  {
+   "key": "mech",
+   "label": "기계·자동차·조선",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "elec",
+   "label": "전기·전자·반도체",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "chem",
+   "label": "화학·소재·에너지·환경",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "construction",
+   "label": "건설·토목·건축",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "production",
+   "label": "생산·품질·제조",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "research",
+   "label": "연구·R&D·과학",
+   "group": "엔지니어링"
+  },
+  {
+   "key": "bio",
+   "label": "의료·바이오·제약·식품",
+   "group": "기타 전문"
+  },
+  {
+   "key": "edu",
+   "label": "교육·멘토링",
+   "group": "기타 전문"
+  },
+  {
+   "key": "social",
+   "label": "사회공헌·봉사·국제교류",
+   "group": "기타 전문"
+  },
+  {
+   "key": "etc",
+   "label": "기타",
+   "group": "기타 전문"
+  }
+ ],
+ "targets": [
+  {
+   "key": "grad",
+   "label": "취준생",
+   "desc": "졸업생·졸업예정자"
+  },
+  {
+   "key": "career",
+   "label": "이직 준비 직장인",
+   "desc": "경력직·재직자 지원 가능"
+  },
+  {
+   "key": "univ",
+   "label": "대학(원)생",
+   "desc": "재학·휴학생"
+  },
+  {
+   "key": "anyone",
+   "label": "누구나",
+   "desc": "대상 제한 없음"
+  }
+ ],
+ "sources": {
+  "linkareer": {
+   "label": "링커리어",
+   "home": "https://linkareer.com"
+  },
+  "superookie": {
+   "label": "슈퍼루키",
+   "home": "https://www.superookie.com"
+  },
+  "wevity": {
+   "label": "위비티",
+   "home": "https://www.wevity.com"
+  },
+  "alio": {
+   "label": "잡알리오(공공기관)",
+   "home": "https://job.alio.go.kr"
+  },
+  "saramin": {
+   "label": "사람인",
+   "home": "https://www.saramin.co.kr"
+  }
+ }
+}
