@@ -37,7 +37,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 테스트
-        run: python -m pytest -q
+        run: python -m pytest -q tests
 
       - name: 공고 수집
         id: collect
