@@ -86,3 +86,18 @@ def test_dedupe_across_sources_fills_gaps():
     assert len(out) == 2
     kept = next(p for p in out if p.id != "wevity:6")
     assert kept.headcount == "10팀" and kept.target_text == "누구나"
+
+
+def test_only_keeps_other_source_status(tmp_path):
+    """--only 로 일부 출처만 돌려도 나머지 출처의 수집 상태와 공고는 그대로 남아야 함"""
+    import json
+    from collector.__main__ import main
+    prev = {"meta": {"sources": {
+        "linkareer": {"state": "ok", "count": 900, "at": "2026-12-16T07:12+09:00", "last_ok": "2026-12-16T07:12+09:00"},
+        "superookie": {"state": "error", "message": "403"},
+    }}, "postings": []}
+    (tmp_path / "postings.json").write_text(json.dumps(prev), encoding="utf-8")
+    assert main(["--out", str(tmp_path), "--only", "nothing"]) == 0
+    st = json.loads((tmp_path / "postings.json").read_text(encoding="utf-8"))["meta"]["sources"]
+    assert st["linkareer"]["count"] == 900
+    assert "superookie" not in st   # 목록에서 뺀 출처는 상태에서도 사라짐
