@@ -295,7 +295,10 @@ async function main() {
   const st = meta.sources || {};
   $('#source-status ul').innerHTML = Object.entries(st).map(([k, v]) => {
     const label = state.tax.sourceLabel[k] || k;
-    const txt = v.state === 'ok' ? `정상 · ${v.count}건 확인` : v.state === 'skipped' ? '사용 안 함 (API 키 미설정)' : '이번 수집 실패 — 이전 데이터 유지';
+    const when = (t) => (t ? t.slice(5, 16).replace('-', '/').replace('T', ' ') : '');
+    const txt = v.state === 'ok' ? `정상 · ${v.count}건 확인${v.at ? ` (${when(v.at)})` : ''}`
+      : v.state === 'skipped' ? '사용 안 함 (API 키 미설정)'
+      : `최근 시도 실패${v.at ? ` (${when(v.at)})` : ''} — ${v.last_ok ? `${when(v.last_ok)}에 받은 공고 유지 중` : '이전 데이터 유지'}`;
     return `<li><b>${esc(label)}</b> ${esc(txt)}</li>`;
   }).join('') || '<li>아직 수집 기록이 없어요</li>';
 
