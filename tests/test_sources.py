@@ -287,3 +287,22 @@ def test_wevity_drops_youth_only():
     d["info"]["응모대상"] = {"text": "청소년", "href": ""}
     d["body"] = ""
     assert wevity.build_posting(items[1], d, "all") is None
+
+
+def test_alio_falls_back_to_http(monkeypatch):
+    from collector.http import FetchError
+    from collector.sources import alio
+    monkeypatch.setenv("DATA_GO_KR_KEY", "dummy")
+    data = {"resultCode": 200, "totalCount": 1, "result": [ALIO_ROW]}
+
+    class S:
+        calls = []
+        def get(self, url, **kw):
+            self.calls.append(url)
+            if url.startswith("https://"):
+                raise FetchError("connect timeout")
+            return FakeResp(data=data)
+
+    s = S()
+    out = alio.AlioSource().collect(s, {})
+    assert len(out) == 1 and s.calls[0].startswith("https://") and s.calls[1].startswith("http://")
