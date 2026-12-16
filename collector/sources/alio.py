@@ -17,7 +17,12 @@ from .base import Source, SourceSkipped
 
 log = logging.getLogger(__name__)
 
-ENDPOINT = "https://apis.data.go.kr/1051000/recruitment/list"
+# 공공데이터포털이 해외(GitHub) 서버의 HTTPS 연결을 자주 늦게 받아서, 안 되면 HTTP 주소로 한 번 더 시도
+ENDPOINTS = [
+    "https://apis.data.go.kr/1051000/recruitment/list",
+    "http://apis.data.go.kr/1051000/recruitment/list",
+]
+ENDPOINT = ENDPOINTS[0]
 INTERN_CODES = {"R1060", "R1070"}           # 청년인턴(체험형/채용형)
 NEWBIE_CODES = {"R2010", "R2030"}           # 신입, 신입+경력
 CAREER_CODES = {"R2020", "R2030"}           # 경력, 신입+경력
@@ -102,9 +107,10 @@ class AlioSource(Source):
             key = unquote(key)
         today = today_kst()
         out = []
+        endpoint = None
         for page in range(1, settings.ALIO_MAX_PAGES + 1):
             params = {"serviceKey": key, "pageNo": page, "numOfRows": 100, "resultType": "json", "ongoingYn": "Y"}
-            r = session.get(ENDPOINT, params=params, check_robots=False, headers={"Accept": "application/json"})
+            r, endpoint = self._fetch(session, params, endpoint)
             rows, total = parse_response(r.json())
             for row in rows:
                 p = build_posting(row)
@@ -115,5 +121,20 @@ class AlioSource(Source):
                     out.append(p)
             if page * 100 >= total or not rows:
                 break
-        log.info("잡알리오: %d건", len(out))
+        log.info("잡알리오: %d건 (%s)", len(out), endpoint)
         return out
+
+    @staticmethod
+    def _fetch(session, params, preferred=None):
+        """연결 대기 30초, 주소마다 4번까지 (10·20·30초 쉬고) 시도. 한 번 된 주소는 다음 쪽에서도 먼저 씀."""
+        order = [preferred] + [e for e in ENDPOINTS if e != preferred] if preferred else ENDPOINTS
+        last = None
+        for ep in order:
+            try:
+                r = session.get(ep, params=params, check_robots=False, headers={"Accept": "application/json"},
+                                timeout=(30, 60), retries=3, backoff=10)
+                return r, ep
+            except Exception as e:
+                last = e
+                log.warning("잡알리오 %s 연결 실패, 다음 주소 시도: %s", ep.split("/")[0] + "//" + ep.split("/")[2], e)
+        raise last
