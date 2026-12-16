@@ -59,15 +59,16 @@ class PoliteSession:
             self._robots[base] = rp
         return self._robots[base].can_fetch(settings.USER_AGENT, url)
 
-    def get(self, url: str, *, params=None, check_robots: bool = True, **kw) -> requests.Response:
+    def get(self, url: str, *, params=None, check_robots: bool = True, timeout=None, retries=None, backoff: float = 2, **kw) -> requests.Response:
         if check_robots and not self.allowed(url):
             raise FetchError(f"robots.txt가 허용하지 않는 주소: {url}")
         host = urlsplit(url).netloc
         last_err = None
-        for attempt in range(self.retries + 1):
+        tries = (self.retries if retries is None else retries) + 1
+        for attempt in range(tries):
             self._wait(host)
             try:
-                r = self.s.get(url, params=params, timeout=self.timeout, **kw)
+                r = self.s.get(url, params=params, timeout=timeout or self.timeout, **kw)
                 self.count += 1
                 if r.status_code in (429, 500, 502, 503, 504):
                     raise FetchError(f"HTTP {r.status_code}")
@@ -78,5 +79,6 @@ class PoliteSession:
                 last_err = e
                 if isinstance(e, FetchError) and "HTTP 4" in str(e) and "429" not in str(e):
                     break
-                time.sleep(2 * (attempt + 1))
+                if attempt < tries - 1:
+                    time.sleep(backoff * (attempt + 1))
         raise FetchError(redact(f"{url} 요청 실패: {last_err}"))
