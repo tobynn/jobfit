@@ -17,6 +17,13 @@ from .textutil import KST, today_kst
 log = logging.getLogger("collector")
 
 
+def _prev_status(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("meta", {}).get("sources", {}) or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="취업·인턴·공모전·대외활동 공고 수집기")
     ap.add_argument("--out", default="site/data", help="결과 JSON 을 쓸 폴더")
@@ -27,6 +34,8 @@ def main(argv=None) -> int:
     out_dir = Path(args.out)
     data_path = out_dir / "postings.json"
     prev = store.load(data_path)
+    prev_status = _prev_status(data_path)
+    now = datetime.now(tz=KST).isoformat(timespec="minutes")
     today = today_kst()
     only = {s.strip() for s in args.only.split(",") if s.strip()}
 
@@ -39,18 +48,24 @@ def main(argv=None) -> int:
         try:
             items = src.collect(session, prev)
             fresh[src.name] = items
-            status[src.name] = {"state": "ok", "count": len(items)}
+            status[src.name] = {"state": "ok", "count": len(items), "at": now, "last_ok": now}
         except SourceSkipped as e:
             status[src.name] = {"state": "skipped", "message": str(e)}
             log.info("%s 건너뜀: %s", src.name, e)
         except Exception as e:  # 한 출처가 망가져도 나머지는 저장
             failed.add(src.name)
-            status[src.name] = {"state": "error", "message": redact(e)[:300]}
+            status[src.name] = {"state": "error", "message": redact(e)[:300], "at": now,
+                                "last_ok": prev_status.get(src.name, {}).get("last_ok", "")}
             log.exception("%s 실패", src.name)
+
+    # --only 로 일부만 돌렸을 때 나머지 출처의 지난 상태는 그대로 둠
+    for name, st in prev_status.items():
+        status.setdefault(name, st)
+    status = {k: v for k, v in status.items() if k in {c.name for c in ALL}}
 
     postings = store.dedupe(store.merge(prev, fresh, failed, today))
     meta = {
-        "updated_at": datetime.now(tz=KST).isoformat(timespec="minutes"),
+        "updated_at": now,
         "total": len(postings),
         "by_sector": dict(Counter(p.sector for p in postings)),
         "by_source": dict(Counter(p.source for p in postings)),
