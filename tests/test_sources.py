@@ -306,3 +306,61 @@ def test_alio_falls_back_to_http(monkeypatch):
     s = S()
     out = alio.AlioSource().collect(s, {})
     assert len(out) == 1 and s.calls[0].startswith("https://") and s.calls[1].startswith("http://")
+
+
+# ── 자소설닷컴 ──
+def _jss_page(obj):
+    nd = {"props": {"pageProps": {"employmentCompanyId": obj["id"] if obj else None, "initialEmploymentCompany": obj}}, "page": "/desktop/recruit/[slug]"}
+    return '<html><head><script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd, ensure_ascii=False) + "</script></head></html>"
+
+
+def test_jasoseol_sitemap_and_postings():
+    from collector.sources import jasoseol
+    xml = (FX / "jasoseol_sitemap.xml").read_text(encoding="utf-8")
+    entries = jasoseol.parse_sitemap(xml, "2026-11-01")
+    assert [e[0] for e in entries] == ["107699", "107695", "107690", "107689", "107620"]   # /career/ 중복·오래된 것 제외
+    det = json.loads((FX / "jasoseol_details.json").read_text(encoding="utf-8"))
+    today = "2026-12-17"
+    p = jasoseol.build_posting(jasoseol.parse_detail(_jss_page(det["107690"])), today)
+    assert p.sector == "recruit" and p.org == "에어리퀴드코리아" and p.org_type == "대기업"
+    assert p.title.startswith("[에어리퀴드코리아]") and p.start == "2026-12-17" and p.end == "2026-12-31"
+    assert "grad" in p.targets and p.employment == "신입" and p.apply_url.startswith("https://docs.google.com")
+    c = jasoseol.build_posting(det["107695"], today)
+    assert c.sector == "career" and c.targets == ["career"] and "construction" in c.fields
+    i = jasoseol.build_posting(det["107689"], today)
+    assert i.sector == "intern" and "grad" in i.targets
+    mixed = jasoseol.build_posting(det["107620"], today)    # 신입/경력 섞임, 오늘 마감
+    assert mixed.sector == "recruit" and {"grad", "career"} <= set(mixed.targets)
+    assert jasoseol.build_posting(det["107400"], today) is None   # 마감 지난 교육
+    assert jasoseol.parse_detail(_jss_page(None)) is None         # 삭제된 공고
+
+
+def test_jasoseol_does_not_reopen_seen(monkeypatch):
+    from collector import settings
+    from collector.sources import jasoseol
+    xml = (FX / "jasoseol_sitemap.xml").read_text(encoding="utf-8")
+    det = json.loads((FX / "jasoseol_details.json").read_text(encoding="utf-8"))
+    det["107699"] = dict(det["107620"], id=107699, end_time="2026-12-01T23:59:00.000+09:00")  # 이미 마감
+
+    class S:
+        calls = []
+
+        def get(self, url, **kw):
+            S.calls.append(url)
+            class R: pass
+            r = R()
+            r.text = xml if url.endswith(".xml") else _jss_page(det.get(url.rsplit("/", 1)[1]))
+            return r
+
+    monkeypatch.setattr(jasoseol, "today_kst", lambda: "2026-12-17")
+    monkeypatch.setattr(settings, "JASOSEOL_RECENT_DAYS", 60)
+    src = jasoseol.JasoseolSource()
+    first = src.collect(S(), {})
+    assert {p.id for p in first} == {"jasoseol:107695", "jasoseol:107690", "jasoseol:107689", "jasoseol:107620"}
+    opened = len(S.calls)
+    prev = {p.id: p for p in first}
+    again = jasoseol.JasoseolSource()
+    again.state = src.state
+    second = again.collect(S(), prev)
+    assert len(S.calls) == opened + 1            # 사이트맵만 다시 받고 상세는 하나도 안 엶 (마감된 107699 포함)
+    assert {p.id for p in second} == {p.id for p in first}
