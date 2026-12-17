@@ -101,3 +101,24 @@ def test_only_keeps_other_source_status(tmp_path):
     st = json.loads((tmp_path / "postings.json").read_text(encoding="utf-8"))["meta"]["sources"]
     assert st["linkareer"]["count"] == 900
     assert "superookie" not in st   # 목록에서 뺀 출처는 상태에서도 사라짐
+
+
+def test_dedupe_checks_org_and_merges_reposts():
+    # 다른 회사의 똑같은 제목은 합치지 않음
+    a = P(id="linkareer:1", sector="recruit", org="케이티피앤엠", title="[kt p&m] 2027년 상반기 신입사원 채용", end="2026-12-21")
+    b = P(id="alio:1", source="alio", sector="recruit", org="대원강업", title="[대원강업] 2027년 상반기 신입사원 채용", end="2026-12-21")
+    # 같은 기관의 다른 지점도 합치지 않음
+    c = P(id="alio:2", source="alio", sector="recruit", org="근로복지공단", title="[대구병원] 공무직 채용", end="2026-12-28")
+    d = P(id="alio:3", source="alio", sector="recruit", org="근로복지공단", title="[안산병원] 공무직 채용", end="2026-12-28")
+    # 같은 출처에 똑같이 두 번 올라온 공고는 하나로
+    e = P(id="alio:4", source="alio", sector="recruit", org="경상국립대학교병원", title="[창원경상국립대학교병원] 약무직 채용 공고", end="2026-12-31")
+    f = P(id="alio:5", source="alio", sector="recruit", org="경상국립대학교병원", title="[창원경상국립대학교병원] 약무직 채용 공고", end="2026-12-31")
+    # 기관·제목이 같으면 출처마다 마감일이 며칠 달라도 하나로 (마감 연장 등)
+    g = P(id="linkareer:9", org="세종사이버대학교", title="2027년 부동산경매 낙찰가 맞추기 전국경연대회", end="2027-01-04")
+    h = P(id="wevity:9", source="wevity", org="세종사이버대학교 자산관리학과", title="2027년 부동산경매 낙찰가 맞추기 전국경연대회", end="2027-01-14")
+    out = store.dedupe([a, b, c, d, e, f, g, h])
+    ids = {p.id for p in out}
+    assert {"linkareer:1", "alio:1", "alio:2", "alio:3"} <= ids
+    assert len(ids & {"alio:4", "alio:5"}) == 1
+    assert len(ids & {"linkareer:9", "wevity:9"}) == 1
+    assert len(out) == 6
