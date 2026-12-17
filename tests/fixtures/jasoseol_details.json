@@ -1,0 +1,127 @@
+{
+ "107400": {
+  "id": 107400,
+  "name": "현대건설",
+  "title": "THE FIELD 실전 취업 트랙",
+  "employment_page_url": "",
+  "start_time": "2026-11-27T00:00:00.000+09:00",
+  "end_time": "2026-12-16T23:59:00.000+09:00",
+  "content": "",
+  "target": 0,
+  "recruit_type": 0,
+  "company_group": {
+   "name": "현대건설",
+   "business_size": "big_business"
+  },
+  "employments": [
+   {
+    "field": "Smart Plant",
+    "division": 7
+   },
+   {
+    "field": "BIM건설관리",
+    "division": 7
+   }
+  ]
+ },
+ "107620": {
+  "id": 107620,
+  "name": "일화",
+  "title": "2026년 신입 및 경력 채용",
+  "employment_page_url": "https://ilhwa.recruiter.co.kr/career/jobs/136917",
+  "start_time": "2026-12-11T00:00:00.000+09:00",
+  "end_time": "2026-12-17T23:59:00.000+09:00",
+  "content": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\" \"http://www.w3.org/TR/REC-html40/loose.dtd\">\n<html><body><div style=\"position:relative;\"><img style=\"max-width:100%;\" src=\"https://daoift3qrrnil.cloudfront.net/content_images/x.webp\" alt=\"일화 2026년 신입 및 경력 채용\"></div></body></html>\n",
+  "target": 0,
+  "recruit_type": 0,
+  "company_group": {
+   "name": "일화",
+   "business_size": "middle_market"
+  },
+  "employments": [
+   {
+    "field": "감사실-법무담당",
+    "division": 2
+   },
+   {
+    "field": "춘천제약공장-환경공무담당",
+    "division": 5
+   },
+   {
+    "field": "춘천제약공장-제약생산관리담당(물류)",
+    "division": 5
+   }
+  ]
+ },
+ "107689": {
+  "id": 107689,
+  "name": "에이피알",
+  "title": "[R&D] 의료기기(스킨부스터/필러) 연구개발 채용연계형 인턴사원 모집",
+  "employment_page_url": "https://apr-careers.com/job_posting/xhC4kfZ6",
+  "start_time": "2026-12-16T00:00:00.000+09:00",
+  "end_time": "2027-02-13T23:59:00.000+09:00",
+  "content": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\" \"http://www.w3.org/TR/REC-html40/loose.dtd\">\n<html><body><div style=\"position:relative;\"><img style=\"max-width:100%;\" src=\"https://daoift3qrrnil.cloudfront.net/content_images/x.webp\" alt=\"에이피알 [R&amp;D] 의료기기(스킨부스터/필러) 연구개발 채용연계형 인턴사원 모집\"></div></body></html>\n",
+  "target": 4,
+  "recruit_type": 1,
+  "company_group": {
+   "name": "에이피알",
+   "business_size": null
+  },
+  "employments": [
+   {
+    "field": "[R&D] 의료기기(스킨부스터/필러) 연구개발 채용연계형 인턴사원 모집",
+    "division": 3
+   }
+  ]
+ },
+ "107690": {
+  "id": 107690,
+  "name": "에어리퀴드코리아",
+  "title": "생산엔지니어/오퍼레이터/물류관리 신입채용",
+  "employment_page_url": "https://docs.google.com/forms/d/e/1FAIpQLSdmq0BvLrwGp-aaBo3ViMoCorULqb_eRzrMaxKQ-Febyjk8pA/viewform?usp=dialog",
+  "start_time": "2026-12-17T10:00:00.000+09:00",
+  "end_time": "2026-12-31T23:59:00.000+09:00",
+  "content": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\" \"http://www.w3.org/TR/REC-html40/loose.dtd\">\n<html><body><div style=\"position:relative;\"><img style=\"max-width:100%;\" src=\"https://daoift3qrrnil.cloudfront.net/content_images/x.webp\" alt=\"에어리퀴드코리아 생산엔지니어/오퍼레이터/물류관리 신입채용\"></div></body></html>\n",
+  "target": 4,
+  "recruit_type": 0,
+  "company_group": {
+   "name": "에어리퀴드코리아",
+   "business_size": "big_business"
+  },
+  "employments": [
+   {
+    "field": "오퍼레이터",
+    "division": 1
+   },
+   {
+    "field": "물류 관리",
+    "division": 1
+   },
+   {
+    "field": "생산 엔지니어",
+    "division": 1
+   }
+  ]
+ },
+ "107695": {
+  "id": 107695,
+  "name": "동부건설",
+  "title": "토목사업본부 경력사원(설계(구조)) 채용",
+  "employment_page_url": "https://dongbucon.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=275599",
+  "start_time": "2026-12-17T11:30:00.000+09:00",
+  "end_time": "2027-01-03T23:50:00.000+09:00",
+  "content": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\" \"http://www.w3.org/TR/REC-html40/loose.dtd\">\n<html><body><div style=\"position:relative;\"><img style=\"max-width:100%;\" src=\"https://daoift3qrrnil.cloudfront.net/content_images/x.webp\" alt=\"동부건설 토목사업본부 경력사원(설계(구조)) 채용\"></div></body></html>\n",
+  "target": 0,
+  "recruit_type": 0,
+  "company_group": {
+   "name": "동부건설",
+   "business_size": "big_business"
+  },
+  "employments": [
+   {
+    "field": "구조설계-본사/해외현장-토목",
+    "division": 2
+   }
+  ]
+ }
+}
