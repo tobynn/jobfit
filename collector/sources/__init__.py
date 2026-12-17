@@ -7,8 +7,8 @@ from .saramin import SaraminSource
 from .superookie import SuperookieSource
 from .wevity import WevitySource
 
-# 슈퍼루키는 GitHub 서버(해외) 접속을 403으로 막아서 뺐음. 공고 대부분이 링커리어에도 올라옴.
-# 한국 IP에서 돌릴 때 다시 쓰려면 아래 목록에 SuperookieSource 를 넣으면 됨.
-ALL = [LinkareerSource, JasoseolSource, WevitySource, AlioSource, SaraminSource]
+# 슈퍼루키·자소설닷컴은 GitHub 서버에서 접속하면 403으로 막혀서 뺐음 (코드와 테스트는 남겨 둠).
+# 한국 IP의 컴퓨터에서 돌릴 때 다시 쓰려면 아래 목록에 SuperookieSource, JasoseolSource 를 넣으면 됨.
+ALL = [LinkareerSource, WevitySource, AlioSource, SaraminSource]
 
 __all__ = ["ALL", "SourceSkipped", "LinkareerSource", "JasoseolSource", "WevitySource", "AlioSource", "SaraminSource", "SuperookieSource"]
