@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 
 from . import settings
 from .model import Posting
-from .textutil import norm_title
+from .textutil import clean
 
 SOURCE_PRIORITY = {"linkareer": 0, "alio": 1, "saramin": 2, "superookie": 3, "wevity": 4}
 
@@ -60,32 +61,88 @@ def _neighbors(by_end: dict, end):
     return [g for k in keys for g in by_end.get(k, [])]
 
 
+_ORG_JUNK = re.compile(r"\(주\)|㈜|주식회사|\(재\)|재단법인|\(사\)|사단법인|유한회사|\(유\)")
+_LEAD = re.compile(r"^\s*[\[【(]([^\]】)]{1,40})[\]】)]\s*")
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^0-9a-z가-힣]", "", _ORG_JUNK.sub("", clean(s).lower()))
+
+
+def _org_ok(a: str, b: str) -> bool:
+    if not a or not b:
+        return True
+    return a == b or (min(len(a), len(b)) >= 2 and (a in b or b in a))
+
+
+def _keys(p: Posting) -> tuple:
+    """(기관, 제목) 비교용 키.
+    제목 앞 [대괄호]는 기관 이름일 때만 떼어 냄. [대구병원]처럼 같은 기관의 다른 지점·부서면
+    남겨 둬야 '[대구병원] 공무직 채용'과 '[안산병원] 공무직 채용'이 하나로 합쳐지지 않음."""
+    org = _norm(p.org)
+    title = clean(p.title)
+    m = _LEAD.match(title)
+    while m:
+        head = _norm(m.group(1))
+        if not org:
+            org = head
+        if not head or head not in org:   # [창원OO병원]처럼 기관명보다 긴 건 지점 이름이라 남김
+            break
+        title = title[m.end():]
+        m = _LEAD.match(title)
+    title = re.sub(r"20\d{2}\s*(년|학년도|년도)?", "", title.lower())
+    return org, re.sub(r"[^0-9a-z가-힣]", "", title)
+
+
+def _gap(a, b):
+    if not a or not b:
+        return None
+    return abs((datetime.strptime(a, "%Y-%m-%d") - datetime.strptime(b, "%Y-%m-%d")).days)
+
+
+def _same(p: Posting, pk: tuple, q: Posting, qk: tuple) -> bool:
+    (po, pt), (qo, qt) = pk, qk
+    if not _org_ok(po, qo) or len(pt) < 4 or len(qt) < 4:
+        return False
+    gap = _gap(p.end, q.end)
+    if p.source == q.source:
+        # 같은 출처에 같은 기관이 똑같은 제목으로 두 번 올린 공고 (재등록·중복 게시)
+        return pt == qt and po == qo and p.end == q.end and p.sector == q.sector
+    if pt == qt:
+        # 제목이 완전히 같고 기관도 같으면, 마감을 연장했거나 사이트마다 다르게 적은 경우까지 합침
+        return gap is None or gap <= (45 if po and qo else 1)
+    short = min(len(pt), len(qt))
+    similar = short >= 8 and (pt in qt or qt in pt or SequenceMatcher(None, pt, qt).ratio() >= 0.85)
+    return similar and gap is not None and gap <= 1
+
+
 def dedupe(items: list) -> list:
-    """같은 공고가 여러 출처에 있으면 정보가 더 많은 쪽 하나만 남기고, 빈 칸은 서로 채웁니다."""
+    """같은 공고가 여러 번 있으면 정보가 더 많은 쪽 하나만 남기고, 빈 칸은 서로 채웁니다."""
     groups: list = []
-    by_end: dict = {}  # 마감일이 같은 것끼리만 비교 (빠르고 오탐이 적음)
+    by_title: dict = {}   # 제목이 똑같은 것끼리
+    by_end: dict = {}     # 마감일이 비슷한 것끼리 (제목이 조금 다른 경우)
     for p in sorted(items, key=_richness, reverse=True):
-        key = norm_title(p.title)
+        pk = _keys(p)
         match = None
-        for g in _neighbors(by_end, p.end):
-            q = g[0]
-            if any(x.source == p.source for x in g):
+        seen = set()
+        for g in by_title.get(pk[1], []) + _neighbors(by_end, p.end):
+            if id(g) in seen:
                 continue
-            nq = norm_title(q.title)
-            short = min(len(nq), len(key))
-            if nq == key or (short >= 8 and (nq in key or key in nq)) or (short >= 8 and SequenceMatcher(None, nq, key).ratio() >= 0.85):
+            seen.add(id(g))
+            if all(_same(p, pk, q, qk) for q, qk in g):
                 match = g
                 break
         if match:
-            match.append(p)
+            match.append((p, pk))
         else:
-            g = [p]
+            g = [(p, pk)]
             groups.append(g)
+            by_title.setdefault(pk[1], []).append(g)
             by_end.setdefault(p.end or "", []).append(g)
     out = []
     for g in groups:
-        best = g[0]
-        for other in g[1:]:
+        best = g[0][0]
+        for other, _ in g[1:]:
             for f in ("start", "end", "target_text", "headcount", "apply_url", "reward", "org_type", "region"):
                 if not getattr(best, f) and getattr(other, f):
                     setattr(best, f, getattr(other, f))
