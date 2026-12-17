@@ -35,6 +35,11 @@ def main(argv=None) -> int:
     data_path = out_dir / "postings.json"
     prev = store.load(data_path)
     prev_status = _prev_status(data_path)
+    state_path = out_dir / "state.json"
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
     now = datetime.now(tz=KST).isoformat(timespec="minutes")
     today = today_kst()
     only = {s.strip() for s in args.only.split(",") if s.strip()}
@@ -45,9 +50,12 @@ def main(argv=None) -> int:
         src = cls()
         if only and src.name not in only:
             continue
+        src.state = json.loads(json.dumps(state.get(src.name, {})))  # 실패하면 버리도록 사본으로
         try:
             items = src.collect(session, prev)
             fresh[src.name] = items
+            if src.state:
+                state[src.name] = src.state
             status[src.name] = {"state": "ok", "count": len(items), "at": now, "last_ok": now}
         except SourceSkipped as e:
             status[src.name] = {"state": "skipped", "message": str(e)}
@@ -73,6 +81,7 @@ def main(argv=None) -> int:
         "requests": session.count,
     }
     store.save(data_path, postings, meta)
+    state_path.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out_dir / "taxonomy.json").write_text(json.dumps(taxonomy.as_json(), ensure_ascii=False, indent=1), encoding="utf-8")
     log.info("저장 완료: %d건 → %s (요청 %d회)", len(postings), data_path, session.count)
 

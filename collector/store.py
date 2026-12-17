@@ -11,7 +11,7 @@ from . import settings
 from .model import Posting
 from .textutil import clean
 
-SOURCE_PRIORITY = {"linkareer": 0, "alio": 1, "saramin": 2, "superookie": 3, "wevity": 4}
+SOURCE_PRIORITY = {"linkareer": 0, "alio": 1, "jasoseol": 2, "saramin": 3, "superookie": 4, "wevity": 5}
 
 
 def load(path: Path) -> dict:

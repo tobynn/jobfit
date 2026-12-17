@@ -25,6 +25,10 @@ LINKAREER_MAX_DETAILS = int(os.environ.get("LINKAREER_MAX_DETAILS", "300"))
 SUPEROOKIE_RECENT_DAYS = 21
 SUPEROOKIE_MAX_DETAILS = int(os.environ.get("SUPEROOKIE_MAX_DETAILS", "150"))
 
+# ── 자소설닷컴 (키 필요 없음) — 사이트맵에서 최근 수정된 채용 공고만 ──
+JASOSEOL_RECENT_DAYS = 60
+JASOSEOL_MAX_DETAILS = int(os.environ.get("JASOSEOL_MAX_DETAILS", "250"))
+
 # ── 위비티 (키 필요 없음) ──
 WEVITY_LISTS = {
     # (분야 코드, 쪽 수). None = 전체 공모전

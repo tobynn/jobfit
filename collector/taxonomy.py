@@ -98,6 +98,7 @@ TARGET_ALIASES = {
 
 SOURCES = {
     "linkareer": {"label": "링커리어", "home": "https://linkareer.com"},
+    "jasoseol": {"label": "자소설닷컴", "home": "https://jasoseol.com"},
     "superookie": {"label": "슈퍼루키", "home": "https://www.superookie.com"},
     "wevity": {"label": "위비티", "home": "https://www.wevity.com"},
     "alio": {"label": "잡알리오(공공기관)", "home": "https://job.alio.go.kr"},
