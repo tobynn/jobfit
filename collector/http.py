@@ -18,7 +18,8 @@ class FetchError(Exception):
     pass
 
 
-_SECRET = re.compile(r"((?:serviceKey|access-key|access_key)=)[^&\s]+", re.I)
+# 공공데이터포털 serviceKey, 사람인 access-key, 경기데이터드림 KEY 등 주소에 붙는 키를 모두 가림
+_SECRET = re.compile(r"((?:^|[?&\s])(?:serviceKey|access-key|access_key|api_?key|key)=)[^&\s'\")]+", re.I)
 
 
 def redact(s) -> str:
