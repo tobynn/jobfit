@@ -364,3 +364,103 @@ def test_jasoseol_does_not_reopen_seen(monkeypatch):
     second = again.collect(S(), prev)
     assert len(S.calls) == opened + 1            # 사이트맵만 다시 받고 상세는 하나도 안 엶 (마감된 107699 포함)
     assert {p.id for p in second} == {p.id for p in first}
+
+
+# ── 나라일터 ──
+NARAIL_XML = """<?xml version="1.0" encoding="UTF-8"?><response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>
+<body><items>
+<item><areacode>30170</areacode><begindate>20261221</begindate><enddate>20270105</enddate><idx>304414</idx><insttname>조달청</insttname><regdate>20261221</regdate><title>조달청 기간제근로자 채용 공고(기계분야 설계검토)</title><type01>e04</type01><type02>g01</type02></item>
+<item><areacode>36110</areacode><begindate>20261223</begindate><enddate>20261223</enddate><idx>305187</idx><insttname>보건복지부</insttname><regdate>20261223</regdate><title>보건복지부 기간제 근로자 서류전형 합격자 및 면접시험 계획 공고</title><type01>e04</type01><type02>g01</type02></item>
+<item><areacode>41110</areacode><begindate> </begindate><enddate>20270110</enddate><idx>305900</idx><insttname>수원시</insttname><regdate>20261224</regdate><title>2027년 수원시 경력경쟁임용시험 공고 (전산)</title><type01>e02</type01><type02>g02</type02></item>
+<item><areacode>11110</areacode><begindate>20261220</begindate><enddate>20270102</enddate><idx>305950</idx><insttname>행정안전부</insttname><regdate>20261220</regdate><title>행정안전부 전입 공모</title><type01>e07</type01><type02>g01</type02></item>
+</items><numOfRows>100</numOfRows><pageNo>1</pageNo><totalCount>4</totalCount></body></response>"""
+
+
+def test_narail_parse_and_filter():
+    from collector.sources.narail import build_posting, parse_xml
+    rows, total = parse_xml(NARAIL_XML)
+    assert total == 4 and len(rows) == 4
+    posts = [p for p in map(build_posting, rows) if p]
+    assert [p.id for p in posts] == ["narail:304414", "narail:305900"]   # 합격자 발표·전입 공모는 뺌
+    a, b = posts
+    assert a.sector == "recruit" and a.org == "조달청" and a.start == "2026-12-21" and a.end == "2027-01-05"
+    assert a.org_type == "국가공무원" and a.employment == "행정지원인력"
+    assert "gojobs.go.kr" in a.url and "empmnsn=304414" in a.url
+    assert b.sector == "career" and b.start == "2026-12-24" and b.org_type == "지방공무원"
+
+
+def test_narail_error_response():
+    from collector.sources.narail import parse_xml
+    with pytest.raises(RuntimeError, match="SERVICE_KEY_IS_NOT_REGISTERED"):
+        parse_xml("<OpenAPI_ServiceResponse><cmmMsgHeader><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>")
+
+
+def test_narail_without_key_is_skipped(monkeypatch):
+    from collector.sources.narail import NarailSource
+    monkeypatch.delenv("DATA_GO_KR_KEY", raising=False)
+    monkeypatch.delenv("NARAIL_KEY", raising=False)
+    with pytest.raises(SourceSkipped):
+        NarailSource().collect(None, {})
+
+
+# ── 잡아바 ──
+GG_PRIVATE = {"GGJOBABARECRUSTM": [{"head": [{"list_total_count": 3}, {"RESULT": {"CODE": "INFO-000", "MESSAGE": "정상 처리되었습니다."}}]},
+  {"row": [
+    {"ENTRPRS_NM": "(주)에이텍씨앤", "PBANC_CONT": "[일반] (주)에이텍씨앤_구매", "SALARY_COND": "3000 ~ 4000 만원", "PBANC_FORM_DIV": "정규직",
+     "WORK_REGION_CONT": "성남시", "CAREER_DIV": "경력", "ACDMCR_DIV": "대졸(4년),석사", "RECRUT_FIELD_NM": None, "EMPLMNT_PSNCNT": 1,
+     "RCPT_BGNG_DE": "20261217", "RCPT_END_DE": "20270131", "URL": "https://job.gg.go.kr/empmn/jobEntDtl.do?seq=14590"},
+    {"ENTRPRS_NM": "(주)대한엔지니어링", "PBANC_CONT": "MCT머시닝센터 경력직원 모집합니다", "SALARY_COND": None, "PBANC_FORM_DIV": "정규직",
+     "WORK_REGION_CONT": "화성시", "CAREER_DIV": "경력", "ACDMCR_DIV": "학력무관", "RECRUT_FIELD_NM": "설치ㆍ정비ㆍ생산직", "EMPLMNT_PSNCNT": 1,
+     "RCPT_BGNG_DE": "20261220", "RCPT_END_DE": "20270120", "URL": "https://www.jobkorea.co.kr/Recruit/GI_Read/1"},
+    {"ENTRPRS_NM": "(주)파머프렌즈", "PBANC_CONT": "[북부특화](주)파머프렌즈_온라인쇼핑몰관리", "SALARY_COND": "2500 ~ 3000 만원",
+     "PBANC_FORM_DIV": "기간의 정함이 없는 근로계약/ 파견근로 비희망", "WORK_REGION_CONT": "고양시", "CAREER_DIV": "신입/경력",
+     "ACDMCR_DIV": "고졸", "RECRUT_FIELD_NM": None, "EMPLMNT_PSNCNT": 2, "RCPT_BGNG_DE": "20261201", "RCPT_END_DE": "20501231",
+     "URL": "https://job.gg.go.kr/empmn/jobEntDtl.do?seq=14572"},
+  ]}]}
+
+
+def test_jobaba_private_posting():
+    from collector.sources.jobaba import PRIVATE, build_private, parse_json
+    rows, total = parse_json(GG_PRIVATE, PRIVATE)
+    assert total == 3
+    posts = [p for p in (build_private(r, "2026-12-27") for r in rows) if p]
+    assert len(posts) == 2                          # 생산직 공고는 뺌
+    a, b = posts
+    assert a.sector == "career" and a.org == "(주)에이텍씨앤" and a.region == "경기 성남시"
+    assert a.reward == "3000 ~ 4000 만원" and a.headcount == "1명" and a.end == "2027-01-31"
+    assert a.id.startswith("jobaba:") and a.id == build_private(rows[0], "2026-12-27").id   # 같은 공고는 같은 ID
+    assert b.sector == "recruit" and b.deadline_type == "always" and b.end is None
+    assert b.employment == "기간의 정함이 없는 근로계약" and set(b.targets) == {"grad", "career"}
+
+
+def test_jobaba_error_and_empty():
+    from collector.sources.jobaba import parse_json
+    assert parse_json({"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}}, "X") == ([], 0)
+    with pytest.raises(RuntimeError, match="ERROR-290"):
+        parse_json({"RESULT": {"CODE": "ERROR-290", "MESSAGE": "인증키가 유효하지 않습니다."}}, "X")
+
+
+def test_jobaba_reads_tail_pages(monkeypatch):
+    from collector.sources import jobaba
+    monkeypatch.setenv("GG_API_KEY", "k")
+    monkeypatch.setattr(settings, "JOBABA_PAGE_SIZE", 2)
+    old = {"ENTRPRS_NM": "옛회사", "PBANC_CONT": "사무직", "RCPT_BGNG_DE": "20250101", "RCPT_END_DE": "20250201"}
+    new = lambda i: {"ENTRPRS_NM": f"새회사{i}", "PBANC_CONT": f"경영지원 {i}", "CAREER_DIV": "신입",
+                     "RCPT_BGNG_DE": "20261220", "RCPT_END_DE": "20270120"}
+    private_pages = {1: [old, old], 2: [old, old], 3: [new(1), old], 4: [new(2), new(3)]}
+    calls = []
+
+    class S:
+        def get(self, url, params=None, **kw):
+            svc = url.rsplit("/", 1)[1]
+            calls.append((svc, params["pIndex"], params["pSize"]))
+            if svc == jobaba.PUBLIC:
+                data = {svc: [{"head": [{"list_total_count": 0}, {"RESULT": {"CODE": "INFO-000"}}]}, {"row": []}]}
+            else:
+                rows = private_pages.get(params["pIndex"], []) if params["pSize"] == 2 else [old]
+                data = {svc: [{"head": [{"list_total_count": 8}, {"RESULT": {"CODE": "INFO-000"}}]}, {"row": rows}]}
+            return FakeResp(data=data)
+
+    out = jobaba.JobabaSource().collect(S(), {})
+    assert sorted(p.org for p in out) == ["새회사1", "새회사2", "새회사3"]
+    assert [c[1] for c in calls if c[0] == jobaba.PRIVATE and c[2] == 2] == [4, 3, 2]   # 끝에서부터, 지난 공고뿐인 쪽에서 멈춤

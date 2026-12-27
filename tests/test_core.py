@@ -93,14 +93,19 @@ def test_only_keeps_other_source_status(tmp_path):
     import json
     from collector.__main__ import main
     prev = {"meta": {"sources": {
-        "linkareer": {"state": "ok", "count": 900, "at": "2026-12-16T07:12+09:00", "last_ok": "2026-12-16T07:12+09:00"},
-        "superookie": {"state": "error", "message": "403"},
-    }}, "postings": []}
+        "alio": {"state": "ok", "count": 400, "at": "2026-12-16T07:12+09:00", "last_ok": "2026-12-16T07:12+09:00"},
+        "linkareer": {"state": "ok", "count": 900},
+    }}, "postings": [
+        {"id": "alio:1", "source": "alio", "sector": "recruit", "title": "공기업 신입", "end": "2099-01-01"},
+        {"id": "linkareer:1", "source": "linkareer", "sector": "activity", "title": "서포터즈", "end": "2099-01-01"},
+    ]}
     (tmp_path / "postings.json").write_text(json.dumps(prev), encoding="utf-8")
     assert main(["--out", str(tmp_path), "--only", "nothing"]) == 0
-    st = json.loads((tmp_path / "postings.json").read_text(encoding="utf-8"))["meta"]["sources"]
-    assert st["linkareer"]["count"] == 900
-    assert "superookie" not in st   # 목록에서 뺀 출처는 상태에서도 사라짐
+    data = json.loads((tmp_path / "postings.json").read_text(encoding="utf-8"))
+    st = data["meta"]["sources"]
+    assert st["alio"]["count"] == 400
+    assert "linkareer" not in st   # 목록에서 뺀 출처는 상태에서도 사라짐
+    assert [p["id"] for p in data["postings"]] == ["alio:1"]   # 그 출처의 지난 공고도 사라짐
 
 
 def test_dedupe_checks_org_and_merges_reposts():
