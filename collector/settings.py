@@ -44,7 +44,7 @@ ALIO_MAX_PAGES = 10  # 1쪽 = 100건
 
 # ── 나라일터 (공공데이터포털 키: DATA_GO_KR_KEY 또는 NARAIL_KEY) ──
 NARAIL_REG_DAYS = 60   # 최근 며칠 안에 등록된 공고를 받을지
-NARAIL_MAX_PAGES = 40  # 1쪽 = 100건
+NARAIL_MAX_PAGES = 70  # 1쪽 = 100건. 정렬이 날짜순이 아니라 전부 읽어야 함 (2026-12 기준 약 52쪽)
 
 # ── 잡아바 (경기데이터드림 키: GG_API_KEY) ──
 JOBABA_PAGE_SIZE = 1000
