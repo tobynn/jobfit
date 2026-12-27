@@ -42,6 +42,15 @@ WEVITY_MAX_DETAILS = int(os.environ.get("WEVITY_MAX_DETAILS", "150"))
 # ── 잡알리오 (공공데이터포털 키 필요: DATA_GO_KR_KEY) ──
 ALIO_MAX_PAGES = 10  # 1쪽 = 100건
 
+# ── 나라일터 (공공데이터포털 키: DATA_GO_KR_KEY 또는 NARAIL_KEY) ──
+NARAIL_REG_DAYS = 60   # 최근 며칠 안에 등록된 공고를 받을지
+NARAIL_MAX_PAGES = 40  # 1쪽 = 100건
+
+# ── 잡아바 (경기데이터드림 키: GG_API_KEY) ──
+JOBABA_PAGE_SIZE = 1000
+JOBABA_PUBLIC_MAX_PAGES = 5
+JOBABA_PRIVATE_MAX_PAGES = 20   # 민간 공고는 끝쪽부터 최대 이만큼
+
 # ── 사람인 (사람인 오픈API 키 필요: SARAMIN_ACCESS_KEY) ──
 SARAMIN_MAX_PAGES = 3  # 1쪽 = 110건
 

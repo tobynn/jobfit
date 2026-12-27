@@ -102,6 +102,8 @@ SOURCES = {
     "superookie": {"label": "슈퍼루키", "home": "https://www.superookie.com"},
     "wevity": {"label": "위비티", "home": "https://www.wevity.com"},
     "alio": {"label": "잡알리오(공공기관)", "home": "https://job.alio.go.kr"},
+    "narail": {"label": "나라일터(공무원·공공)", "home": "https://www.gojobs.go.kr"},
+    "jobaba": {"label": "잡아바(경기)", "home": "https://job.gg.go.kr"},
     "saramin": {"label": "사람인", "home": "https://www.saramin.co.kr"},
 }
 

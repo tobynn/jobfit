@@ -33,7 +33,9 @@ def main(argv=None) -> int:
 
     out_dir = Path(args.out)
     data_path = out_dir / "postings.json"
-    prev = store.load(data_path)
+    active = {c.name for c in ALL}
+    # 수집 목록에서 뺀 출처(예: 링커리어)의 지난 공고는 더 보여주지 않음
+    prev = {k: v for k, v in store.load(data_path).items() if v.source in active}
     prev_status = _prev_status(data_path)
     state_path = out_dir / "state.json"
     try:
