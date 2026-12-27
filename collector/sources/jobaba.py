@@ -150,7 +150,7 @@ class JobabaSource(Source):
 
     def _page(self, session, key, service, page, size):
         r = session.get(BASE + service, params={"KEY": key, "Type": "json", "pIndex": page, "pSize": size},
-                        check_robots=False, timeout=(20, 60), retries=2, backoff=5)
+                        check_robots=False, timeout=(20, 60), retries=1, backoff=5)
         return parse_json(r.json(), service)
 
     def _public(self, session, key, today) -> list:
