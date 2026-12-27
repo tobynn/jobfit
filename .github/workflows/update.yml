@@ -44,7 +44,8 @@ jobs:
         continue-on-error: true   # 수집이 실패해도 지난 데이터로 사이트는 배포
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-          SARAMIN_ACCESS_KEY: ${{ secrets.SARAMIN_ACCESS_KEY }}
+          NARAIL_KEY: ${{ secrets.NARAIL_KEY }}
+          GG_API_KEY: ${{ secrets.GG_API_KEY }}
         run: python -m collector --out site/data
 
       - name: 결과 커밋
