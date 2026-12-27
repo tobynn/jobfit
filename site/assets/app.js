@@ -146,7 +146,7 @@ function card(item) {
     ['모집대상', p.target_text || '원문 확인'],
     ['모집인원', p.headcount || '원문 확인'],
   ];
-  if (p.reward) rows.push([p.sector === 'contest' ? '시상·혜택' : '혜택', p.reward]);
+  if (p.reward) rows.push([p.sector === 'contest' ? '시상·혜택' : p.source === 'jobaba' ? '급여' : '혜택', p.reward]);
   if (p.employment && ['intern', 'recruit', 'career'].includes(p.sector)) rows.push(['고용형태', p.employment]);
   if (p.region) rows.push(['지역', p.region]);
   const cal = p.deadline_type === 'date' && p.end
