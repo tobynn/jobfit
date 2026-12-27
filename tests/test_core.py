@@ -127,3 +127,12 @@ def test_dedupe_checks_org_and_merges_reposts():
     assert len(ids & {"alio:4", "alio:5"}) == 1
     assert len(ids & {"linkareer:9", "wevity:9"}) == 1
     assert len(out) == 6
+
+
+def test_redact_hides_all_api_keys():
+    from collector.http import redact
+    msg = ("https://openapi.gg.go.kr/JobFndtnPublJob?KEY=abc123def&Type=json 실패; "
+           "http://apis.data.go.kr/x?serviceKey=SECRET%2B1&pageNo=1; https://oapi.saramin.co.kr/job-search?access-key=zzz")
+    out = redact(msg)
+    assert "abc123def" not in out and "SECRET" not in out and "zzz" not in out
+    assert "KEY=***" in out and "Type=json" in out and "pageNo=1" in out
