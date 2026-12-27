@@ -45,7 +45,6 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           NARAIL_KEY: ${{ secrets.NARAIL_KEY }}
-          GG_API_KEY: ${{ secrets.GG_API_KEY }}
         run: python -m collector --out site/data
 
       - name: 결과 커밋
