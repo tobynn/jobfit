@@ -129,7 +129,8 @@ class NarailSource(Source):
         last = None
         for ep in order:
             try:
-                return session.get(ep, params=params, check_robots=False, timeout=(30, 60), retries=3, backoff=10), ep
+                # 잡알리오와 같은 서버라 막힌 날은 같이 막힘 → 오래 붙잡지 않고 2시간마다 재시도 워크플로에 맡김
+                return session.get(ep, params=params, check_robots=False, timeout=(20, 60), retries=1, backoff=5), ep
             except Exception as e:
                 last = e
                 log.warning("나라일터 %s 연결 실패, 다음 주소 시도: %s", ep.split("/")[2], e)
