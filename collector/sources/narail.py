@@ -99,13 +99,16 @@ class NarailSource(Source):
         if "%" in key:
             key = unquote(key)
         today = today_kst()
-        since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=settings.NARAIL_REG_DAYS)).strftime("%Y-%m-%d")
+        base = datetime.strptime(today, "%Y-%m-%d")
+        since = (base - timedelta(days=settings.NARAIL_REG_DAYS)).strftime("%Y-%m-%d")
+        # 날짜 범위가 마감일 기준으로 걸리는 것으로 보여서(오늘·내일 마감만 왔음) 끝 날짜를 넉넉히 뒤로 잡음
+        until = (base + timedelta(days=180)).strftime("%Y-%m-%d")
         out, seen, endpoint = [], set(), None
         page, total = 1, 0
         # 정렬이 날짜순이 아니라서 등록일 범위 안의 모든 쪽을 읽음
         while page <= settings.NARAIL_MAX_PAGES:
             params = {"serviceKey": key, "pageNo": page, "numOfRows": 100, "Sort_order": "desc",
-                      "Begin_de": since, "End_de": today}
+                      "Begin_de": since, "End_de": until}
             r, endpoint = self._fetch(session, params, endpoint)
             rows, total = parse_xml(r.text)
             for row in rows:
